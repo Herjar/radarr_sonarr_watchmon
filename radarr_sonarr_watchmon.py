@@ -48,6 +48,11 @@ class watchedMonitor(object):
         except:
             pass
 
+    def dump_auth(self):
+        # Save authorization to file
+        with open(".auth.pkl", "wb") as f:
+            pickle.dump(self.authorization, f, pickle.HIGHEST_PROTOCOL)
+
     def authenticate(self):
         if not self.is_authenticating.acquire(blocking=False):
             print("Authentication has already been started")
@@ -503,8 +508,7 @@ class watchedMonitor(object):
         self.authorization = authorization
 
         # Save authorization to file
-        with open(".auth.pkl", "wb") as f:
-            pickle.dump(authorization, f, pickle.HIGHEST_PROTOCOL)
+        self.dump_auth()
 
         print("Authentication successful - authorization: %r" % self.authorization)
         print("")
@@ -539,6 +543,8 @@ class watchedMonitor(object):
         self.authorization = authorization
 
         print("Token refreshed - authorization: %r" % self.authorization)
+
+        self.dump_auth()
 
 
 if __name__ == "__main__":
